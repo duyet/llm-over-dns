@@ -345,7 +345,7 @@ Key debug points:
 
 Key dependencies (see `Cargo.toml` for full list):
 
-- `hickory-dns` (v0.26.0) - DNS protocol implementation
+- `hickory-server` and `hickory-proto` (v0.26) - DNS protocol implementation
 - `tokio` (v1.35) - Async runtime
 - `reqwest` (v0.13) - HTTP client for OpenRouter API
 - `serde`/`serde_json` (v1.0) - JSON serialization

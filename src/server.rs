@@ -145,7 +145,7 @@ impl LlmDnsHandler {
         let mut records = Vec::new();
 
         for (index, chunk) in chunks.iter().enumerate() {
-            let txt_record = TXT::new(vec![chunk.clone()]);
+            let txt_record = TXT::try_new([chunk.as_bytes()].into_iter())?;
 
             let record = Record::from_rdata(
                 query_name.clone(),
@@ -1107,7 +1107,7 @@ mod tests {
         response.metadata.authoritative = true;
         response.add_query(Query::query(name.clone(), RecordType::TXT));
         for _ in 0..16 {
-            let txt = TXT::new(vec!["x".repeat(250)]);
+            let txt = TXT::try_new([[b'x'; 250]].into_iter()).unwrap();
             response.add_answer(Record::from_rdata(name.clone(), 300, RData::TXT(txt)));
         }
 
@@ -1154,7 +1154,7 @@ mod tests {
                     .expect("valid name");
             response.add_query(Query::query(name, RecordType::TXT));
         }
-        let txt = TXT::new(vec!["x".repeat(250)]);
+        let txt = TXT::try_new([[b'x'; 250]].into_iter()).unwrap();
         response.add_answer(Record::from_rdata(
             Name::from_utf8("what.is.rust.").unwrap(),
             300,

@@ -43,8 +43,10 @@ RUN cp /build/target/release/llm-over-dns /build/llm-over-dns-binary
 # Alpine is ~5MB and ships up-to-date CA certificates
 FROM docker.io/library/alpine:3
 
-# Install CA certificates for HTTPS requests to LLM APIs
-RUN apk add --no-cache ca-certificates
+# Install CA certificates for HTTPS requests to LLM APIs. The upgrade picks up
+# package fixes released after the base image was built.
+RUN apk upgrade --no-cache && \
+    apk add --no-cache ca-certificates
 
 # Create non-root user for security
 RUN adduser -D -u 1000 -s /sbin/nologin llm

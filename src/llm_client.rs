@@ -955,19 +955,26 @@ mod tests {
 
     #[tokio::test]
     async fn test_error_body_read_failure_keeps_cause() {
-        use tokio::io::AsyncWriteExt;
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
         // Announce more body than is sent, then close: reading the body fails
-        // and the cause must survive into the error message.
+        // and the cause must survive into the error message. Wait for the
+        // request first, because the client rejects a reply that comes early,
+        // and drain the rest, because closing with unread data resets the
+        // connection.
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
             .await
             .expect("Failed to bind listener");
         let addr = listener.local_addr().expect("Failed to read local address");
         tokio::spawn(async move {
             while let Ok((mut socket, _)) = listener.accept().await {
+                let mut request = [0; 4096];
+                let _ = socket.read(&mut request).await;
                 let _ = socket
                     .write_all(b"HTTP/1.1 400 Bad Request\r\ncontent-length: 100\r\n\r\nshort")
                     .await;
+                let _ = socket.shutdown().await;
+                while matches!(socket.read(&mut request).await, Ok(n) if n > 0) {}
             }
         });
 
