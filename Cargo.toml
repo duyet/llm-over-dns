@@ -9,7 +9,6 @@ repository = "https://github.com/duyet/llm-over-dns"
 
 [dependencies]
 # DNS server
-hickory-dns = "0.26.0"
 hickory-server = "0.26.0"
 hickory-proto = "0.26.0"
 
@@ -43,9 +42,6 @@ mockito = "1.2"
 
 # Test utilities
 tokio-test = "0.4"
-
-# DNS client for E2E tests
-hickory-client = "0.25.2"
 
 # Assertions
 assert_matches = "1.5"
