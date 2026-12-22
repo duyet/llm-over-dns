@@ -168,7 +168,7 @@ mod tests {
 
     fn create_test_record(name_str: &str, text: &str) -> Record {
         let name = Name::from_utf8(name_str).unwrap();
-        let txt = TXT::new(vec![text.to_string()]);
+        let txt = TXT::try_new([text.as_bytes()].into_iter()).unwrap();
         Record::from_rdata(name, 300, RData::TXT(txt))
     }
 
@@ -177,7 +177,7 @@ mod tests {
     /// name through IDNA and lowercase it.
     fn create_test_record_verbatim(name_str: &str, text: &str) -> Record {
         let name = Name::from_ascii(name_str).unwrap();
-        let txt = TXT::new(vec![text.to_string()]);
+        let txt = TXT::try_new([text.as_bytes()].into_iter()).unwrap();
         Record::from_rdata(name, 300, RData::TXT(txt))
     }
 
